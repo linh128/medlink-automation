@@ -1,12 +1,16 @@
 # medlink-automation
 
-Bộ test UI tự động (Selenium + pytest) cho web Medlink Nhà thuốc, **chỉ chạy trên môi trường TEST**: https://test-nhathuoc.medlink.vn
+Bộ test tự động cho web Medlink Nhà thuốc, **chỉ chạy trên môi trường TEST**: https://test-nhathuoc.medlink.vn
+
+- **UI** (Selenium + pytest): 19 test — đăng nhập, trang chủ, menu, sản phẩm, nhập kho, hoá đơn.
+- **API** (requests + jsonschema): 30 test — auth, sản phẩm, nhập kho, hoá đơn.
 
 ## Yêu cầu
 
 - Python 3.13
 - Google Chrome (bản mới). Selenium tự tải ChromeDriver phù hợp, không cần cài riêng.
-- Một tài khoản đăng nhập môi trường TEST — xin người quản lý repo.
+- Một tài khoản đăng nhập môi trường TEST, và client ID / secret OAuth2 cho test API — xin người quản lý repo.
+- Tuỳ chọn, chỉ để xem báo cáo Allure trên máy: Node.js và Java.
 
 ## Cài đặt
 
@@ -46,11 +50,14 @@ Copy-Item .env.example .env
 ```
 
 ```ini
-MEDLINK_USER=
+MEDLINK_USER=            # tài khoản đăng nhập TEST (dùng cho cả UI và API)
 MEDLINK_PASS=
+MEDLINK_CLIENT_ID=       # chỉ cần cho test API
+MEDLINK_CLIENT_SECRET=
 ```
 
-- Thiếu biến nào, pytest sẽ dừng ngay và báo tên biến thiếu.
+- Thiếu `MEDLINK_USER` / `MEDLINK_PASS`, pytest sẽ dừng ngay và báo tên biến thiếu.
+- Thiếu `MEDLINK_CLIENT_ID` / `MEDLINK_CLIENT_SECRET`, test API được **skip**, test UI vẫn chạy bình thường.
 - `.env` đã nằm trong `.gitignore` — **tuyệt đối không commit file này**, không dán tài khoản vào code, issue hay chat.
 - Biến môi trường đã đặt sẵn trên máy (ví dụ trên CI) được ưu tiên hơn giá trị trong `.env`.
 
@@ -58,26 +65,35 @@ Các thông số khác (URL, trình duyệt, timeout) nằm trong [config/config
 
 ## Chạy test
 
-```bash
-pytest                                # chạy tất cả, mở cửa sổ Chrome
-pytest --headless                     # chạy ẩn, không mở cửa sổ
-pytest tests/test_login.py            # một file
-pytest tests/test_login.py::test_login_success   # một test
-pytest -k menu                        # các test có tên chứa "menu"
-pytest --collect-only -q              # chỉ kiểm tra test load được, không mở trình duyệt
-```
+Chạy từ thư mục gốc của repo, sau khi đã kích hoạt venv.
 
-Khi một test fail, ảnh chụp màn hình được lưu ở `screenshots/<tên test>.png`.
+```bash
+# Theo loại
+pytest                                # cả UI và API (UI mở cửa sổ Chrome để xem)
+pytest --headless                     # cả UI và API (UI chạy ẩn)
+pytest -m "not api" --headless        # chỉ UI (UI chạy ẩn)
+pytest -m "not api"                   # chỉ UI, mở cửa sổ Chrome để xem
+pytest -m api                         # chỉ API, không mở trình duyệt
+
+Sau mỗi lần chạy:
+
+- Báo cáo HTML ở `reports/report.html` (mở bằng trình duyệt), dữ liệu Allure ở `allure-results/` — xem mục [Báo cáo test](#báo-cáo-test-html--allure).
+- Test UI fail thì ảnh chụp màn hình được lưu ở `screenshots/<tên test>.png` và đính kèm vào báo cáo.
+
+Lưu ý: test UI nhập kho và hoá đơn tạo dữ liệu thật trên TEST mỗi lần chạy (chỉ cancel, không xóa). Test API tự dọn dữ liệu `QA-…` mà nó tạo ra.
 
 ## Cấu trúc thư mục
 
 ```
-config/config.py   URL, trình duyệt, timeout, đọc tài khoản từ .env
+config/config.py   URL, trình duyệt, timeout, API_BASE_URL, đọc tài khoản từ .env
 conftest.py        fixture driver (mở/đóng Chrome), fixture home (đăng nhập sẵn + đóng popup), chụp màn hình khi fail (đính kèm vào báo cáo)
 pages/             Page Object: locator và thao tác cho từng trang
-tests/             các file test
+tests/             các file test UI
+tests/api/         các file test API (test_api_*.py)
+api/               client gọi API (auth, sản phẩm, nhập kho, hoá đơn)
+schemas/           JSON schema để kiểm tra response API
 data/              dữ liệu test dạng JSON (case login sai, danh sách menu...)
-utils/             hàm dùng chung (đọc JSON)
+utils/             hàm dùng chung (đọc JSON, dữ liệu giả cho API, wait_until, kiểm tra schema)
 ```
 
 Thêm test mới:
@@ -98,12 +114,7 @@ MEDLINK_CLIENT_ID=
 MEDLINK_CLIENT_SECRET=
 ```
 
-Thiếu 2 biến này thì test API được **skip** (test UI không bị ảnh hưởng).
-
-```bash
-pytest -m api                    # chỉ test API, không mở trình duyệt
-pytest -m "not api" --headless   # chỉ test UI
-```
+Thiếu 2 biến này thì test API được **skip** (test UI không bị ảnh hưởng). Lệnh chạy xem mục [Chạy test](#chạy-test).
 
 Cấu trúc:
 
