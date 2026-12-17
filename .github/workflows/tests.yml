@@ -24,9 +24,9 @@ jobs:
       MEDLINK_USER: ci-placeholder
       MEDLINK_PASS: ci-placeholder
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -51,9 +51,9 @@ jobs:
       MEDLINK_USER: ${{ secrets.MEDLINK_USER }}
       MEDLINK_PASS: ${{ secrets.MEDLINK_PASS }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -61,12 +61,22 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Check secrets
+        run: |
+          missing=""
+          [ -z "$MEDLINK_USER" ] && missing="$missing MEDLINK_USER"
+          [ -z "$MEDLINK_PASS" ] && missing="$missing MEDLINK_PASS"
+          if [ -n "$missing" ]; then
+            echo "::error::Thiếu repository secret:$missing. Vào Settings > Secrets and variables > Actions để tạo."
+            exit 1
+          fi
+
       - name: Run tests
         run: pytest --headless
 
       - name: Upload failure screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: screenshots
           path: screenshots/
