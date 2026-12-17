@@ -1,0 +1,74 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Không chạy song song nhiều lần cùng một tài khoản TEST
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Syntax & import check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Giá trị giả: chỉ để config.py load được, job này không đăng nhập
+      MEDLINK_USER: ci-placeholder
+      MEDLINK_PASS: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile all Python files
+        run: python -m compileall -q config pages tests utils conftest.py
+
+      - name: Collect tests (no browser)
+        run: pytest --collect-only -q
+
+  ui-tests:
+    name: UI tests (Chrome headless)
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # PR từ fork không có quyền đọc secrets, nên bỏ qua job này
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      MEDLINK_USER: ${{ secrets.MEDLINK_USER }}
+      MEDLINK_PASS: ${{ secrets.MEDLINK_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest --headless
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
