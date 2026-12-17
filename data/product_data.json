@@ -1,0 +1,21 @@
+{
+  "search": "panadol",
+  "registration_no": "VN-12465-11",
+  "code": "QA-Panadol",
+  "name": "Panadol",
+  "concentration": "500mg",
+  "active_ingredient": "Paracetamol",
+  "drug_kind": "Thuốc không kê đơn",
+  "drug_group": "Thuốc giảm đau - Hạ sốt",
+  "dosage_form": "Viên nén",
+  "units": [
+    {"unit": "Viên", "conversion": 1, "buy": 1000, "sell": 2000},
+    {"unit": "Vỉ", "conversion": 12, "buy": 12000, "sell": 24000},
+    {"unit": "Hộp", "conversion": 120, "buy": 120000, "sell": 240000}
+  ],
+  "stock_warning": 1000,
+  "edit": {
+    "concentration": "650mg",
+    "base_sell": 2500
+  }
+}

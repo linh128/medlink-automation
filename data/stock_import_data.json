@@ -1,0 +1,10 @@
+{
+  "search": "panadol",
+  "product_name": "Panadol",
+  "expiry_days_from_today": 180,
+  "quantity": 100,
+  "unit": "Hộp",
+  "price": 1200000,
+  "import_type": "Yêu cầu nhập kho",
+  "status": "Đã hoàn thành"
+}

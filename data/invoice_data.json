@@ -1,0 +1,12 @@
+{
+  "search": "panadol",
+  "product_name": "Panadol",
+  "unit": "Vỉ",
+  "quantity": 2,
+  "unit_price": 240000,
+  "viên_per_unit": 12,
+  "customer_prefix": "QA-",
+  "invoice_type": "Bán lẻ",
+  "payment": "Tiền mặt",
+  "status": "Đã hoàn thành"
+}
