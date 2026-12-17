@@ -1,0 +1,26 @@
+[
+  {
+    "id": "hoa_don",
+    "parent": null,
+    "item": "Hoá đơn",
+    "path": "/nhathuoc/hoadon"
+  },
+  {
+    "id": "san_pham-danh_muc",
+    "parent": "Sản phẩm",
+    "item": "Danh mục",
+    "path": "/nhathuoc/sanpham/danhmuc"
+  },
+  {
+    "id": "quan_ly_kho-nhap_kho",
+    "parent": "Quản lý kho",
+    "item": "Nhập kho",
+    "path": "/nhathuoc/kho/nhapkho"
+  },
+  {
+    "id": "quan_ly_kho-xuat_kho",
+    "parent": "Quản lý kho",
+    "item": "Xuất kho",
+    "path": "/nhathuoc/kho/xuatkho"
+  }
+]

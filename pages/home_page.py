@@ -49,6 +49,33 @@ class HomePage(BasePage):
         # bấm vào thẻ <a> bao quanh chữ, vì thẻ này mới nhận click
         self.click((by, xpath + "/ancestor::a[1]"))
 
+    @staticmethod
+    def selected_menu_item(title):
+        # mục menu đang được chọn (highlight), tìm theo chữ hiển thị
+        return (
+            By.XPATH,
+            f"//li[contains(@class,'ant-menu-item-selected')]"
+            f"//span[contains(@class,'sidebar-title') "
+            f"and normalize-space(.)='{title}']",
+        )
+
+    def is_menu_selected(self, title):
+        return self.is_visible(self.selected_menu_item(title))
+
+    def open_item(self, parent, item):
+        """parent=None: mục đơn lẻ ở cấp ngoài cùng. Có parent: mục con của menu cha."""
+        if parent:
+            self.open_submenu_item(parent, item)
+        else:
+            # chỉ tìm trong các mục cấp ngoài cùng, bấm vào thẻ <a> bao quanh chữ
+            self.click((
+                By.XPATH,
+                f"//ul[contains(@class,'ant-menu-root')]"
+                f"/li[contains(@class,'ant-menu-item')]"
+                f"//span[contains(@class,'sidebar-title') "
+                f"and normalize-space(.)='{item}']/ancestor::a[1]",
+            ))
+
     def open_menu(self, title):
         self.click(self.menu_item(title))
 
