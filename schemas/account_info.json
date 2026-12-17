@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "account_info",
+  "type": "object",
+  "required": [
+    "account_id",
+    "drg_store_id",
+    "login_id",
+    "role_cd",
+    "status",
+    "active_flg"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "integer"
+    },
+    "company_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "drg_store_id": {
+      "type": "integer"
+    },
+    "login_id": {
+      "type": "string"
+    },
+    "role_cd": {
+      "type": "string"
+    },
+    "status": {
+      "type": "integer"
+    },
+    "active_flg": {
+      "type": "integer"
+    },
+    "user_role_entities": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": true
+}

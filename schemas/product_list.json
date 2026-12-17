@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "product_list",
+  "type": "object",
+  "required": [
+    "page",
+    "size",
+    "total_elements",
+    "total_pages",
+    "last",
+    "data"
+  ],
+  "properties": {
+    "page": {
+      "type": "integer"
+    },
+    "size": {
+      "type": "integer"
+    },
+    "total_elements": {
+      "type": "integer"
+    },
+    "total_pages": {
+      "type": "integer"
+    },
+    "last": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "drg_drug_cd",
+          "drg_drug_name",
+          "drg_store_id",
+          "status",
+          "active_flg",
+          "drug_units"
+        ],
+        "properties": {
+          "drug_id": {
+            "type": "integer"
+          },
+          "drg_drug_cd": {
+            "type": "string"
+          },
+          "drg_drug_name": {
+            "type": "string"
+          },
+          "drg_store_id": {
+            "type": "integer"
+          },
+          "concentration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active_ingredient": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vat_percent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "integer"
+          },
+          "active_flg": {
+            "type": "integer"
+          },
+          "drug_units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "drug_unit_id",
+                "unit_id",
+                "unit_name",
+                "unit_qty",
+                "price",
+                "import_price",
+                "default_flg"
+              ],
+              "properties": {
+                "drug_unit_id": {
+                  "type": "integer"
+                },
+                "drug_id": {
+                  "type": "integer"
+                },
+                "unit_id": {
+                  "type": "integer"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "parent_unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unit_qty": {
+                  "type": "integer"
+                },
+                "inv_qty_alarm": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "import_price": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "default_flg": {
+                  "type": "integer"
+                },
+                "active_flg": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

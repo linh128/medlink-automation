@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "stock_list",
+  "type": "object",
+  "required": [
+    "page",
+    "size",
+    "total_elements",
+    "total_pages",
+    "last",
+    "data"
+  ],
+  "properties": {
+    "page": {
+      "type": "integer"
+    },
+    "size": {
+      "type": "integer"
+    },
+    "total_elements": {
+      "type": "integer"
+    },
+    "total_pages": {
+      "type": "integer"
+    },
+    "last": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "inv_id",
+          "drug_id",
+          "lot",
+          "quantity"
+        ],
+        "properties": {
+          "inv_id": {
+            "type": "integer"
+          },
+          "drug_id": {
+            "type": "integer"
+          },
+          "drg_drug_cd": {
+            "type": "string"
+          },
+          "lot": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exp_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

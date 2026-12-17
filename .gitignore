@@ -10,3 +10,7 @@ __pycache__/
 # Test artifacts (may show credentials on screen)
 screenshots/
 debug_login.png
+
+# Postman collection (không đưa vào repo)
+*.postman_collection.json
+*collection*.json

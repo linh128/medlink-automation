@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "product_detail",
+  "type": "object",
+  "required": [
+    "drug_id",
+    "drg_drug_cd",
+    "drg_drug_name",
+    "unit_name"
+  ],
+  "properties": {
+    "drug_id": {
+      "type": "integer"
+    },
+    "drg_drug_cd": {
+      "type": "string"
+    },
+    "drg_drug_name": {
+      "type": "string"
+    },
+    "unit_cd": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unit_name": {
+      "type": "string"
+    },
+    "price_import": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

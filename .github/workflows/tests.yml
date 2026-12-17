@@ -72,7 +72,7 @@ jobs:
           fi
 
       - name: Run tests
-        run: pytest --headless
+        run: pytest -m "not api" --headless
 
       - name: Upload failure screenshots
         if: failure()
@@ -82,3 +82,43 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
           retention-days: 7
+
+  api-tests:
+    name: API tests
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # PR từ fork không có quyền đọc secrets, nên bỏ qua job này
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      MEDLINK_USER: ${{ secrets.MEDLINK_USER }}
+      MEDLINK_PASS: ${{ secrets.MEDLINK_PASS }}
+      MEDLINK_CLIENT_ID: ${{ secrets.MEDLINK_CLIENT_ID }}
+      MEDLINK_CLIENT_SECRET: ${{ secrets.MEDLINK_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check secrets
+        run: |
+          missing=""
+          [ -z "$MEDLINK_USER" ] && missing="$missing MEDLINK_USER"
+          [ -z "$MEDLINK_PASS" ] && missing="$missing MEDLINK_PASS"
+          if [ -n "$missing" ]; then
+            echo "::error::Thiếu repository secret:$missing. Vào Settings > Secrets and variables > Actions để tạo."
+            exit 1
+          fi
+          # thiếu client OAuth2 thì test API tự skip, chỉ cảnh báo
+          if [ -z "$MEDLINK_CLIENT_ID" ] || [ -z "$MEDLINK_CLIENT_SECRET" ]; then
+            echo "::warning::Thiếu MEDLINK_CLIENT_ID / MEDLINK_CLIENT_SECRET: test API sẽ bị skip."
+          fi
+
+      - name: Run API tests
+        run: pytest -m api

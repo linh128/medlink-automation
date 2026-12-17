@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "invoice_search",
+  "type": "object",
+  "required": [
+    "page",
+    "size",
+    "total_elements",
+    "total_pages",
+    "last",
+    "data"
+  ],
+  "properties": {
+    "page": {
+      "type": "integer"
+    },
+    "size": {
+      "type": "integer"
+    },
+    "total_elements": {
+      "type": "integer"
+    },
+    "total_pages": {
+      "type": "integer"
+    },
+    "last": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "invoice_id",
+          "invoice_code",
+          "invoice_type",
+          "status",
+          "amount",
+          "drg_invoice_details"
+        ],
+        "properties": {
+          "invoice_id": {
+            "type": "integer"
+          },
+          "invoice_code": {
+            "type": "string"
+          },
+          "invoice_type": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "amount_paid": {
+            "type": "number"
+          },
+          "pay_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customer_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "drg_invoice_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "drug_id",
+                "lot",
+                "quantity",
+                "price"
+              ],
+              "properties": {
+                "drug_id": {
+                  "type": "integer"
+                },
+                "inv_id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lot": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

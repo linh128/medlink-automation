@@ -87,6 +87,39 @@ Thêm test mới:
 - Nhiều case giống nhau → đưa dữ liệu vào `data/*.json` và dùng `pytest.mark.parametrize`.
 - Dữ liệu trong `data/` chỉ dùng tài khoản/mật khẩu **giả**.
 
+## API tests
+
+Bộ test API (requests + jsonschema) nằm chung repo, chạy trên **backend của môi trường TEST** (`API_BASE_URL` trong [config/config.py](config/config.py), ghi đè được bằng biến môi trường). Có chốt an toàn: host production bị chặn; host khác chỉ chạy khi có chữ `test` hoặc nằm trong `API_ALLOWED_HOSTS`.
+
+Cần thêm 2 biến trong `.env` (ngoài `MEDLINK_USER` / `MEDLINK_PASS`):
+
+```ini
+MEDLINK_CLIENT_ID=
+MEDLINK_CLIENT_SECRET=
+```
+
+Thiếu 2 biến này thì test API được **skip** (test UI không bị ảnh hưởng).
+
+```bash
+pytest -m api                    # chỉ test API, không mở trình duyệt
+pytest -m "not api" --headless   # chỉ test UI
+```
+
+Cấu trúc:
+
+```
+api/          client cho từng nhóm API (chỉ gửi request, trả Response; test lo assert)
+schemas/      JSON schema của response (chỉ kiểu và cấu trúc, không có dữ liệu thật)
+tests/api/    test_api_*.py, conftest.py (token, cleanup, factory tạo dữ liệu)
+utils/        schema_validator.py, waiter.py (wait_until), api_data_factory.py (dựng payload)
+```
+
+Quy ước dữ liệu:
+
+- Mọi dữ liệu test tạo ra có mã/tên dạng `QA-<8 ký tự>` (lô hàng dạng `QA` + 6 ký tự).
+- Mỗi test tự tạo dữ liệu qua factory và tự dọn sau khi chạy (kể cả khi fail), theo thứ tự ngược: xoá hoá đơn → huỷ phiếu nhập → xoá sản phẩm. Phiếu nhập đã huỷ và hoá đơn đã xoá vẫn còn bản ghi với `status = 0` (API không xoá hẳn).
+- Bug server đã biết đánh dấu `xfail(strict=True, raises=KnownBug)`: khi server sửa xong, test sẽ báo XPASS để gỡ marker.
+
 ## CI (GitHub Actions)
 
 Workflow [.github/workflows/tests.yml](.github/workflows/tests.yml) chạy khi push lên `main`, khi mở pull request, hoặc bấm tay trong tab **Actions**:
