@@ -1,0 +1,58 @@
+from selenium.common.exceptions import (
+    ElementClickInterceptedException,
+    TimeoutException,
+)
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+from pages.base_page import BasePage
+
+
+class HomePage(BasePage):
+    POPUP_CLOSE_BUTTON = (By.CSS_SELECTOR, ".ant-modal-close-x")
+
+    @staticmethod
+    def menu_item(title):
+        return (
+            By.XPATH,
+            f"//span[contains(@class,'sidebar-title') "
+            f"and normalize-space(.)='{title}']",
+        )
+
+    def open_menu(self, title):
+        self.click(self.menu_item(title))
+
+    def is_menu_visible(self, title):
+        return self.is_visible(self.menu_item(title))
+
+    def visible_close_buttons(self):
+        return [
+            e for e in self.driver.find_elements(*self.POPUP_CLOSE_BUTTON)
+            if e.is_displayed()
+        ]
+
+    def close_popups(self, first_wait=5, next_wait=2, max_popups=5):
+        """Đóng lần lượt mọi popup đang hiện. Trả về số popup đã đóng."""
+        closed = 0
+        wait_time = first_wait
+        while closed < max_popups:
+            # chờ có nút X hiện ra, không có thì dừng (popup không phải lúc nào cũng hiện)
+            try:
+                WebDriverWait(self.driver, wait_time).until(
+                    lambda d: self.visible_close_buttons()
+                )
+            except TimeoutException:
+                break
+
+            # lấy nút cuối trong DOM (thường là popup nằm trên cùng)
+            button = self.visible_close_buttons()[-1]
+            try:
+                button.click()
+            except ElementClickInterceptedException:
+                self.driver.execute_script("arguments[0].click();", button)
+
+            # chờ chính popup này đóng hẳn rồi mới xét popup tiếp theo
+            self.wait.until(EC.invisibility_of_element(button))
+            closed += 1
+            wait_time = next_wait
+        return closed

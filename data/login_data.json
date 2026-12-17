@@ -1,0 +1,39 @@
+{
+  "invalid_logins": [
+    {
+      "id": "wrong_password",
+      "username": "0900000000",
+      "password": "saimatkhau",
+      "expected_error": "Sai mật khẩu hoặc tên đăng nhập"
+    },
+    {
+      "id": "wrong_password",
+      "username": "0913456789",
+      "password": "saimatkhau",
+      "expected_error": "Sai mật khẩu hoặc tên đăng nhập"
+    },
+    {
+      "id": "wrong_password",
+      "username": "0913459876",
+      "password": "saimatkhau",
+      "expected_error": "Sai mật khẩu hoặc tên đăng nhập"
+    }
+  ],
+  "field_errors": [
+  {
+    "id": "username_wrong_format",
+    "username": "helloworld",
+    "password": "Fake12345",
+    "field": "username",
+    "expected_error": "Định dạng không đúng"
+  },
+  {
+    "id": "password_too_short",
+    "username": "0900000000",
+    "password": "123",
+    "field": "password",
+    "expected_error": "Mật khẩu ít nhất 6 ký tự"
+  }
+]
+}
+

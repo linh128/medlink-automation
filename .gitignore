@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# Python / tooling
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Test artifacts (may show credentials on screen)
+screenshots/
+debug_login.png
