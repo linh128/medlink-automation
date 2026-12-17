@@ -73,7 +73,7 @@ Khi một test fail, ảnh chụp màn hình được lưu ở `screenshots/<tê
 
 ```
 config/config.py   URL, trình duyệt, timeout, đọc tài khoản từ .env
-conftest.py        fixture driver (mở/đóng Chrome), fixture home (đăng nhập sẵn + đóng popup), chụp màn hình khi fail
+conftest.py        fixture driver (mở/đóng Chrome), fixture home (đăng nhập sẵn + đóng popup), chụp màn hình khi fail (đính kèm vào báo cáo)
 pages/             Page Object: locator và thao tác cho từng trang
 tests/             các file test
 data/              dữ liệu test dạng JSON (case login sai, danh sách menu...)
@@ -120,13 +120,34 @@ Quy ước dữ liệu:
 - Mỗi test tự tạo dữ liệu qua factory và tự dọn sau khi chạy (kể cả khi fail), theo thứ tự ngược: xoá hoá đơn → huỷ phiếu nhập → xoá sản phẩm. Phiếu nhập đã huỷ và hoá đơn đã xoá vẫn còn bản ghi với `status = 0` (API không xoá hẳn).
 - Bug server đã biết đánh dấu `xfail(strict=True, raises=KnownBug)`: khi server sửa xong, test sẽ báo XPASS để gỡ marker.
 
+## Báo cáo test (HTML + Allure)
+
+Mỗi lần chạy `pytest` tự sinh 2 loại báo cáo (cấu hình trong [pytest.ini](pytest.ini)):
+
+- **HTML**: `reports/report.html`, 1 file duy nhất, mở thẳng bằng trình duyệt.
+- **Allure**: dữ liệu thô ở `allure-results/` (bị xoá và ghi lại mỗi lần chạy). Test chia 2 nhóm **UI** / **API** ở tab *Suites*.
+
+Test UI fail thì ảnh chụp màn hình được đính kèm vào cả 2 báo cáo.
+
+Xem báo cáo Allure (cần Node.js và Java):
+
+```bash
+npx allure-commandline serve allure-results                                   # dựng và mở ngay trên trình duyệt
+npx allure-commandline generate --single-file allure-results -o allure-report --clean   # tạo allure-report/index.html
+```
+
+Các thư mục `reports/`, `allure-results/`, `allure-report/` không đưa vào git.
+
 ## CI (GitHub Actions)
 
 Workflow [.github/workflows/tests.yml](.github/workflows/tests.yml) chạy khi push lên `main`, khi mở pull request, hoặc bấm tay trong tab **Actions**:
 
 1. **check** — cài thư viện, kiểm tra cú pháp và `pytest --collect-only`. Bắt lỗi import, thụt lề... mà không cần tài khoản.
-2. **ui-tests** — chạy toàn bộ test với Chrome headless. Nếu fail, ảnh chụp màn hình được đính kèm ở mục *Artifacts* của lần chạy.
+2. **ui-tests** — chạy test UI (`pytest -m "not api" --headless`) với Chrome headless. Nếu fail, ảnh chụp màn hình được đính kèm ở mục *Artifacts* của lần chạy.
+3. **api-tests** — chạy test API (`pytest -m api`), không mở trình duyệt.
 
-Thiết lập một lần cho repo: **Settings → Secrets and variables → Actions → New repository secret**, tạo 2 secret `MEDLINK_USER` và `MEDLINK_PASS`.
+Mỗi job test đều upload artifact `ui-test-reports` / `api-test-reports` (kể cả khi fail), gồm `reports/report.html` và `allure-report/index.html`. Tải về, giải nén rồi mở 2 file đó bằng trình duyệt.
+
+Thiết lập một lần cho repo: **Settings → Secrets and variables → Actions → New repository secret**, tạo các secret `MEDLINK_USER`, `MEDLINK_PASS`, `MEDLINK_CLIENT_ID`, `MEDLINK_CLIENT_SECRET` (thiếu 2 secret cuối thì test API bị skip).
 
 Lưu ý: job **ui-tests** gọi thẳng vào server TEST. Nếu server TEST đang lỗi (502) hoặc tải chậm, test có thể fail dù code không sai — xem log/ảnh chụp rồi bấm **Re-run jobs**.

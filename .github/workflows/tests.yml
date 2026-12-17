@@ -74,6 +74,23 @@ jobs:
       - name: Run tests
         run: pytest -m "not api" --headless
 
+      - name: Build Allure report
+        if: always() && hashFiles('allure-results/*') != ''
+        continue-on-error: true
+        run: npx --yes allure-commandline@2.46.2 generate --single-file allure-results -o allure-report --clean
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-test-reports
+          path: |
+            reports/
+            allure-report/
+            allure-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload failure screenshots
         if: failure()
         uses: actions/upload-artifact@v6
@@ -122,3 +139,20 @@ jobs:
 
       - name: Run API tests
         run: pytest -m api
+
+      - name: Build Allure report
+        if: always() && hashFiles('allure-results/*') != ''
+        continue-on-error: true
+        run: npx --yes allure-commandline@2.46.2 generate --single-file allure-results -o allure-report --clean
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: api-test-reports
+          path: |
+            reports/
+            allure-report/
+            allure-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -14,3 +14,8 @@ debug_login.png
 # Postman collection (không đưa vào repo)
 *.postman_collection.json
 *collection*.json
+
+# Báo cáo test (sinh tự động mỗi lần chạy)
+reports/
+allure-results/
+allure-report/

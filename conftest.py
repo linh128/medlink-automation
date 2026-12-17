@@ -1,6 +1,9 @@
+import base64
 from pathlib import Path
 
+import allure
 import pytest
+import pytest_html
 from selenium import webdriver
 
 from config.config import BROWSER, MEDLINK_USER, MEDLINK_PASS
@@ -21,12 +24,24 @@ TEST_ORDER = (
 )
 
 
+API_DIR = Path(__file__).parent / "tests" / "api"
+
+
 def pytest_collection_modifyitems(items):
     def rank(item):
         name = item.path.name
         return TEST_ORDER.index(name) if name in TEST_ORDER else len(TEST_ORDER)
 
     items.sort(key=rank)  # sort ổn định: giữ thứ tự gốc trong từng file
+
+    # Allure: gom test thành 2 nhóm lớn "UI" và "API" ở tab Suites
+    for item in items:
+        group = "API" if API_DIR in Path(item.path).resolve().parents else "UI"
+        item.add_marker(pytest.mark.allure_label(group, label_type="parentSuite"))
+
+
+def pytest_html_report_title(report):
+    report.title = "Medlink automation test report"
 
 
 def pytest_addoption(parser):
@@ -105,4 +120,10 @@ def pytest_runtest_makereport(item, call):
         drv = item.funcargs.get("driver") or item.funcargs.get("module_driver")
         if drv:
             Path("screenshots").mkdir(exist_ok=True)
-            drv.save_screenshot(f"screenshots/{item.name}.png")
+            png = drv.get_screenshot_as_png()
+            Path(f"screenshots/{item.name}.png").write_bytes(png)
+            # đính kèm ảnh chụp vào báo cáo HTML và Allure
+            report.extras = getattr(report, "extras", []) + [
+                pytest_html.extras.png(base64.b64encode(png).decode(), name="screenshot")
+            ]
+            allure.attach(png, name="screenshot", attachment_type=allure.attachment_type.PNG)
