@@ -1,23 +1,16 @@
 import pytest
 from pages.login_page import LoginPage
 from utils.data_reader import load_json
-from config.config import MEDLINK_PASS_1, MEDLINK_PASS_2, MEDLINK_USER_1, MEDLINK_USER_2
+from config.config import MEDLINK_PASS, MEDLINK_USER
 
 invalid_logins = load_json("login_data.json")["invalid_logins"]
 field_errors = load_json("login_data.json")["field_errors"]
 
 #test các case success
-def test_login_success1(driver):
+def test_login_success(driver):
     login_page = LoginPage(driver)
     login_page.open_login_page()
-    login_page.login(MEDLINK_USER_1, MEDLINK_PASS_1)
-
-    assert login_page.is_login_successful(), f"URL hiện tại: {driver.current_url}"
-
-def test_login_success2(driver):
-    login_page = LoginPage(driver)
-    login_page.open_login_page()
-    login_page.login(MEDLINK_USER_2, MEDLINK_PASS_2)
+    login_page.login(MEDLINK_USER, MEDLINK_PASS)
 
     assert login_page.is_login_successful(), f"URL hiện tại: {driver.current_url}"
 

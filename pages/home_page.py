@@ -19,6 +19,36 @@ class HomePage(BasePage):
             f"and normalize-space(.)='{title}']",
         )
 
+    @staticmethod
+    def submenu_header(parent):
+        return (
+            By.XPATH,
+            f"//span[contains(@class,'sidebar-title') "
+            f"and normalize-space(.)='{parent}']"
+            f"/ancestor::div[contains(@class,'ant-menu-submenu-title')][1]",
+        )
+
+    @staticmethod
+    def submenu_item(parent, child):
+        # tìm mục con nằm TRONG menu cha, tránh trùng tên với menu khác
+        return (
+            By.XPATH,
+            f"//span[contains(@class,'sidebar-title') "
+            f"and normalize-space(.)='{parent}']"
+            f"/ancestor::li[contains(@class,'ant-menu-submenu')][1]"
+            f"//span[contains(@class,'sidebar-title') "
+            f"and normalize-space(.)='{child}']",
+        )
+
+    def open_submenu_item(self, parent, child):
+        header = self.find(self.submenu_header(parent))
+        # chỉ bấm mở khi menu cha đang đóng, bấm khi đang mở sẽ làm nó đóng lại
+        if header.get_attribute("aria-expanded") != "true":
+            header.click()
+        by, xpath = self.submenu_item(parent, child)
+        # bấm vào thẻ <a> bao quanh chữ, vì thẻ này mới nhận click
+        self.click((by, xpath + "/ancestor::a[1]"))
+
     def open_menu(self, title):
         self.click(self.menu_item(title))
 

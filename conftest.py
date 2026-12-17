@@ -3,7 +3,9 @@ from pathlib import Path
 import pytest
 from selenium import webdriver
 
-from config.config import BROWSER
+from config.config import BROWSER, MEDLINK_USER, MEDLINK_PASS
+from pages.home_page import HomePage
+from pages.login_page import LoginPage
 
 
 def pytest_addoption(parser):
@@ -37,6 +39,18 @@ def driver(request):
 
     yield drv
     drv.quit()
+
+
+@pytest.fixture
+def home(driver):
+    """Đăng nhập sẵn, đóng popup, trả về HomePage."""
+    login_page = LoginPage(driver)
+    login_page.open_login_page()
+    login_page.login(MEDLINK_USER, MEDLINK_PASS)
+    assert login_page.is_login_successful(), f"URL hiện tại: {driver.current_url}"
+    home_page = HomePage(driver)
+    home_page.close_popups()
+    return home_page
 
 
 @pytest.hookimpl(hookwrapper=True)

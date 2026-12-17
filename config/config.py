@@ -13,10 +13,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 _REQUIRED_ENV_VARS = (
-    "MEDLINK_USER_1",
-    "MEDLINK_PASS_1",
-    "MEDLINK_USER_2",
-    "MEDLINK_PASS_2",
+    "MEDLINK_USER",
+    "MEDLINK_PASS",
 )
 
 _missing = [name for name in _REQUIRED_ENV_VARS if not os.getenv(name)]
@@ -27,7 +25,5 @@ if _missing:
         "và điền đủ giá trị cho các biến trên."
     )
 
-MEDLINK_USER_1 = os.getenv("MEDLINK_USER_1")
-MEDLINK_PASS_1 = os.getenv("MEDLINK_PASS_1")
-MEDLINK_USER_2 = os.getenv("MEDLINK_USER_2")
-MEDLINK_PASS_2 = os.getenv("MEDLINK_PASS_2")
+MEDLINK_USER = os.getenv("MEDLINK_USER")
+MEDLINK_PASS = os.getenv("MEDLINK_PASS")

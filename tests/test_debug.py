@@ -1,13 +1,13 @@
 import time
 import unicodedata
 from pages.login_page import LoginPage
-from config.config import MEDLINK_PASS_2, MEDLINK_USER_2
+from config.config import MEDLINK_PASS, MEDLINK_USER
 
 
 def test_debug(driver):
     page = LoginPage(driver)
     page.open_login_page()
-    page.login(MEDLINK_USER_2, MEDLINK_PASS_2)
+    page.login(MEDLINK_USER, MEDLINK_PASS)
     time.sleep(6)
 
     title = driver.title

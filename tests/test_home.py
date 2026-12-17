@@ -1,6 +1,6 @@
 from pages.login_page import LoginPage
 from pages.home_page import HomePage
-from config.config import MEDLINK_PASS_2, MEDLINK_USER_2
+from config.config import MEDLINK_PASS, MEDLINK_USER
 
 EXPECTED_POPUPS = 3
 
@@ -8,7 +8,7 @@ EXPECTED_POPUPS = 3
 def test_close_popups_on_overview(driver):
     login_page = LoginPage(driver)
     login_page.open_login_page()
-    login_page.login(MEDLINK_USER_2, MEDLINK_PASS_2)
+    login_page.login(MEDLINK_USER, MEDLINK_PASS)
     assert login_page.is_login_successful(), f"URL hiện tại: {driver.current_url}"
 
     home = HomePage(driver)
